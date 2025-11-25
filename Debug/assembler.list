@@ -1,0 +1,308 @@
+
+assembler.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   00000130  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         00000148  08000130  08000130  00001130  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  08000278  08000280  00001280  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  08000278  08000278  00001280  2**0
+                  CONTENTS
+  4 .ARM          00000000  08000278  08000278  00001280  2**0
+                  CONTENTS
+  5 .preinit_array 00000000  08000278  08000280  00001280  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  08000278  08000278  00001278  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  0800027c  0800027c  0000127c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000000  20000000  20000000  00001280  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .bss          0000001c  20000000  08000280  00002000  2**2
+                  ALLOC
+ 10 ._user_heap_stack 00000604  2000001c  08000280  0000201c  2**0
+                  ALLOC
+ 11 .ARM.attributes 00000029  00000000  00000000  00001280  2**0
+                  CONTENTS, READONLY
+ 12 .debug_line   000000a7  00000000  00000000  000012a9  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_line_str 00000060  00000000  00000000  00001350  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_info   00000031  00000000  00000000  000013b0  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_abbrev 00000024  00000000  00000000  000013e1  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_aranges 00000028  00000000  00000000  00001408  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_str    0000007c  00000000  00000000  00001430  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_rnglists 0000001a  00000000  00000000  000014ac  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+08000130 <__do_global_dtors_aux>:
+ 8000130:	b510      	push	{r4, lr}
+ 8000132:	4c05      	ldr	r4, [pc, #20]	@ (8000148 <__do_global_dtors_aux+0x18>)
+ 8000134:	7823      	ldrb	r3, [r4, #0]
+ 8000136:	b933      	cbnz	r3, 8000146 <__do_global_dtors_aux+0x16>
+ 8000138:	4b04      	ldr	r3, [pc, #16]	@ (800014c <__do_global_dtors_aux+0x1c>)
+ 800013a:	b113      	cbz	r3, 8000142 <__do_global_dtors_aux+0x12>
+ 800013c:	4804      	ldr	r0, [pc, #16]	@ (8000150 <__do_global_dtors_aux+0x20>)
+ 800013e:	f3af 8000 	nop.w
+ 8000142:	2301      	movs	r3, #1
+ 8000144:	7023      	strb	r3, [r4, #0]
+ 8000146:	bd10      	pop	{r4, pc}
+ 8000148:	20000000 	.word	0x20000000
+ 800014c:	00000000 	.word	0x00000000
+ 8000150:	08000260 	.word	0x08000260
+
+08000154 <frame_dummy>:
+ 8000154:	b508      	push	{r3, lr}
+ 8000156:	4b03      	ldr	r3, [pc, #12]	@ (8000164 <frame_dummy+0x10>)
+ 8000158:	b11b      	cbz	r3, 8000162 <frame_dummy+0xe>
+ 800015a:	4903      	ldr	r1, [pc, #12]	@ (8000168 <frame_dummy+0x14>)
+ 800015c:	4803      	ldr	r0, [pc, #12]	@ (800016c <frame_dummy+0x18>)
+ 800015e:	f3af 8000 	nop.w
+ 8000162:	bd08      	pop	{r3, pc}
+ 8000164:	00000000 	.word	0x00000000
+ 8000168:	20000004 	.word	0x20000004
+ 800016c:	08000260 	.word	0x08000260
+
+08000170 <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+ 	ldr		r0, =_estack
+ 8000170:	4832      	ldr	r0, [pc, #200]	@ (800023c <change_counter_prev+0x14>)
+ 	mov		sp, r0          			/* set stack pointer */
+ 8000172:	4685      	mov	sp, r0
+
+ 	/* === Включаем тактирование порта A === */
+	ldr		r0, =PERIPH_BB_BASE + (RCC_APB2ENR - PERIPH_BASE)*32 + 2*4
+ 8000174:	4832      	ldr	r0, [pc, #200]	@ (8000240 <change_counter_prev+0x18>)
+	mov		r1, #1
+ 8000176:	f04f 0101 	mov.w	r1, #1
+	str		r1, [r0]
+ 800017a:	6001      	str	r1, [r0, #0]
+
+	/* === Настраиваем PA0 и PA1 как входы (Input pull-up/pull-down) === */
+	ldr		r0, =GPIOA_CRL
+ 800017c:	4831      	ldr	r0, [pc, #196]	@ (8000244 <change_counter_prev+0x1c>)
+	mov		r1, #0x88					/* 1000 1000b = оба пина в input pull-up/pull-down */
+ 800017e:	f04f 0188 	mov.w	r1, #136	@ 0x88
+	ldr		r2, [r0]
+ 8000182:	6802      	ldr	r2, [r0, #0]
+	bfi		r2, r1, #0, #8				/* PA1 и PA0 одновременно */
+ 8000184:	f361 0207 	bfi	r2, r1, #0, #8
+	str		r2, [r0]
+ 8000188:	6002      	str	r2, [r0, #0]
+
+    /* === Включаем тактирование порта C === */
+    ldr     r0, =PERIPH_BB_BASE + (RCC_APB2ENR - PERIPH_BASE)*32 + 4*4
+ 800018a:	482f      	ldr	r0, [pc, #188]	@ (8000248 <change_counter_prev+0x20>)
+    mov     r1, #1
+ 800018c:	f04f 0101 	mov.w	r1, #1
+    str     r1, [r0]
+ 8000190:	6001      	str	r1, [r0, #0]
+
+    /* === Настраиваем PC0-PC6 как выходы push-pull 50 MHz === */
+    ldr     r0, =GPIOC_CRL
+ 8000192:	482e      	ldr	r0, [pc, #184]	@ (800024c <change_counter_prev+0x24>)
+    ldr     r1, =0x33333333
+ 8000194:	f04f 3133 	mov.w	r1, #858993459	@ 0x33333333
+    ldr     r2, [r0]
+ 8000198:	6802      	ldr	r2, [r0, #0]
+    bfi     r2, r1, #0, #28
+ 800019a:	f361 021b 	bfi	r2, r1, #0, #28
+    str     r2, [r0]
+ 800019e:	6002      	str	r2, [r0, #0]
+
+	/* === Адреса регистров === */
+	ldr		r0, =GPIOA_IDR				/* входной регистр порта A */
+ 80001a0:	482b      	ldr	r0, [pc, #172]	@ (8000250 <change_counter_prev+0x28>)
+	ldr		r12, =GPIOC_ODR				/* регистр установки/сброса порта C */
+ 80001a2:	f8df c0b0 	ldr.w	ip, [pc, #176]	@ 8000254 <change_counter_prev+0x2c>
+
+
+	ldr		r2, [r0]
+ 80001a6:	6802      	ldr	r2, [r0, #0]
+	and		r2, #3				        /* пред. состояние */
+ 80001a8:	f002 0203 	and.w	r2, r2, #3
+
+	mov		r4, #0						/* пред. EOR */
+ 80001ac:	f04f 0400 	mov.w	r4, #0
+
+	mov		r10, #0
+ 80001b0:	f04f 0a00 	mov.w	sl, #0
+
+080001b4 <digit_table>:
+ 80001b4:	00000006 	.word	0x00000006
+ 80001b8:	0000004f 	.word	0x0000004f
+ 80001bc:	0000006d 	.word	0x0000006d
+ 80001c0:	00000007 	.word	0x00000007
+ 80001c4:	0000006f 	.word	0x0000006f
+ 80001c8:	0000007c 	.word	0x0000007c
+ 80001cc:	0000005e 	.word	0x0000005e
+ 80001d0:	00000071 	.word	0x00000071
+    .word 0x006F  /* 9:  a,b,c,d,f,g */
+    .word 0x007C
+    .word 0x005E
+    .word 0x0071
+
+	ldr     r6, =digit_table  /* указатель на таблицу цифр */
+ 80001d4:	4e20      	ldr	r6, [pc, #128]	@ (8000258 <change_counter_prev+0x30>)
+
+080001d6 <loop>:
+
+loop:
+	ldr		r1, [r0]					/* читаем состояние входов порта A */
+ 80001d6:	6801      	ldr	r1, [r0, #0]
+	and		r1, #3                      /* чтобы остались младшие 2 бита */
+ 80001d8:	f001 0103 	and.w	r1, r1, #3
+
+	cmp		r2, r1
+ 80001dc:	428a      	cmp	r2, r1
+	it		ne							/* if-then: если в предыдущем не равно, то переход к следующей строке */
+ 80001de:	bf18      	it	ne
+	blne	change_state				/* если состояние изменилось - переходим в подпрограмму */
+ 80001e0:	f000 f806 	blne	80001f0 <change_state>
+	mov		r2, r1						/* сохраняем текущее состояние */
+ 80001e4:	460a      	mov	r2, r1
+
+	ldr     r8, [r6, r10, LSL #2]  		/* загружаем маску для цифры r6 */
+ 80001e6:	f856 802a 	ldr.w	r8, [r6, sl, lsl #2]
+    str     r8, [r12]              		/* выводим на порт C */
+ 80001ea:	f8cc 8000 	str.w	r8, [ip]
+
+	b		loop
+ 80001ee:	e7f2      	b.n	80001d6 <loop>
+
+080001f0 <change_state>:
+
+change_state:
+	eor		r3, r2, r1					/*  текущий поворот */
+ 80001f0:	ea82 0301 	eor.w	r3, r2, r1
+
+	cmp		r4, #0
+ 80001f4:	2c00      	cmp	r4, #0
+	itt		eq
+ 80001f6:	bf04      	itt	eq
+	moveq	r4, r3
+ 80001f8:	461c      	moveq	r4, r3
+	bxeq 	lr							/* если пред. EOR == 0, то поворот начался */
+ 80001fa:	4770      	bxeq	lr
+
+	cmp		r3, r4
+ 80001fc:	42a3      	cmp	r3, r4
+	it	ne
+ 80001fe:	bf18      	it	ne
+	bne	change_counter
+ 8000200:	e003      	bne.n	800020a <change_counter>
+
+	mov		r4, #0						/* сбросить пред. eor */
+ 8000202:	f04f 0400 	mov.w	r4, #0
+
+	bx		lr
+ 8000206:	4770      	bx	lr
+
+08000208 <skip_change>:
+
+skip_change:
+	bx		lr
+ 8000208:	4770      	bx	lr
+
+0800020a <change_counter>:
+
+change_counter:
+	mov		r4, #0
+ 800020a:	f04f 0400 	mov.w	r4, #0
+	cmp		r3, #1
+ 800020e:	2b01      	cmp	r3, #1
+	beq		change_counter_next
+ 8000210:	d000      	beq.n	8000214 <change_counter_next>
+	bne		change_counter_prev
+ 8000212:	d109      	bne.n	8000228 <change_counter_prev>
+
+08000214 <change_counter_next>:
+
+change_counter_next:
+	cmp		r1,	 #0
+ 8000214:	2900      	cmp	r1, #0
+	bne		skip_change
+ 8000216:	d1f7      	bne.n	8000208 <skip_change>
+	add		r10, #1
+ 8000218:	f10a 0a01 	add.w	sl, sl, #1
+	cmp		r10, #7
+ 800021c:	f1ba 0f07 	cmp.w	sl, #7
+	it		gt
+ 8000220:	bfc8      	it	gt
+	movgt	r10, #7
+ 8000222:	f04f 0a07 	movgt.w	sl, #7
+	bx		lr
+ 8000226:	4770      	bx	lr
+
+08000228 <change_counter_prev>:
+
+change_counter_prev:
+	cmp		r1,	 #0
+ 8000228:	2900      	cmp	r1, #0
+	bne		skip_change
+ 800022a:	d1ed      	bne.n	8000208 <skip_change>
+	sub		r10, #1
+ 800022c:	f1aa 0a01 	sub.w	sl, sl, #1
+	cmp		r10, #0
+ 8000230:	f1ba 0f00 	cmp.w	sl, #0
+	it		lt
+ 8000234:	bfb8      	it	lt
+	movlt	r10, #0
+ 8000236:	f04f 0a00 	movlt.w	sl, #0
+	bx		lr
+ 800023a:	4770      	bx	lr
+ 	ldr		r0, =_estack
+ 800023c:	20005000 	.word	0x20005000
+	ldr		r0, =PERIPH_BB_BASE + (RCC_APB2ENR - PERIPH_BASE)*32 + 2*4
+ 8000240:	42420308 	.word	0x42420308
+	ldr		r0, =GPIOA_CRL
+ 8000244:	40010800 	.word	0x40010800
+    ldr     r0, =PERIPH_BB_BASE + (RCC_APB2ENR - PERIPH_BASE)*32 + 4*4
+ 8000248:	42420310 	.word	0x42420310
+    ldr     r0, =GPIOC_CRL
+ 800024c:	40011000 	.word	0x40011000
+	ldr		r0, =GPIOA_IDR				/* входной регистр порта A */
+ 8000250:	40010808 	.word	0x40010808
+	ldr		r12, =GPIOC_ODR				/* регистр установки/сброса порта C */
+ 8000254:	4001100c 	.word	0x4001100c
+	ldr     r6, =digit_table  /* указатель на таблицу цифр */
+ 8000258:	080001b4 	.word	0x080001b4
+
+0800025c <ADC1_2_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 800025c:	e7fe      	b.n	800025c <ADC1_2_IRQHandler>
+	...
+
+08000260 <_init>:
+ 8000260:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000262:	bf00      	nop
+ 8000264:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000266:	bc08      	pop	{r3}
+ 8000268:	469e      	mov	lr, r3
+ 800026a:	4770      	bx	lr
+
+0800026c <_fini>:
+ 800026c:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 800026e:	bf00      	nop
+ 8000270:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000272:	bc08      	pop	{r3}
+ 8000274:	469e      	mov	lr, r3
+ 8000276:	4770      	bx	lr
